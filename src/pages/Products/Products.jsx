@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
+import api from "../../services/api";
 import Button from "../../components/Button/Button";
 import Modal from "../../components/Modal/Modal";
 import showMessage from "../../utils/showMessage";
+import formatMZN from "../../utils/formatMZN";
+import { urlBase } from "../../services/url";
 
 import {
   Container,
@@ -24,43 +27,8 @@ import {
   TextArea,
 } from "./Products.styles";
 
-import { FiPlus, FiEye, FiEdit } from "react-icons/fi";
+import { FiEye, FiEdit } from "react-icons/fi";
 import { FaCheckDouble } from "react-icons/fa";
-import rice from "../../assets/images/rice.jpg";
-
-// Mock de produtos
-const mockProducts = [
-  {
-    id: 1,
-    name: "Notebook Dell Inspiron",
-    category: "Eletrônicos",
-    price: 3499.99,
-    image: rice,
-    stock: 12,
-    discount: 10,
-    description: "Notebook potente para trabalho e estudo.",
-  },
-  {
-    id: 2,
-    name: "Cadeira Gamer",
-    category: "Móveis",
-    price: 899.9,
-    image: rice,
-    stock: 5,
-    discount: 0,
-    description: "Conforto máximo para longas sessões.",
-  },
-  {
-    id: 3,
-    name: "Fone Bluetooth",
-    category: "Acessórios",
-    price: 199.9,
-    image: rice,
-    stock: 25,
-    discount: 69,
-    description: "Som premium com cancelamento de ruído.",
-  },
-];
 
 export default function Products() {
   const navigate = useNavigate();
@@ -73,17 +41,27 @@ export default function Products() {
     price: "",
     weight: "",
     dimensions: "",
-    discount: "",
+    discount: 0,
     stock: "",
   });
 
   const [image, setImage] = useState(null);
   const [message, setMessage] = useState({ status: "", message: "" });
   const [loading, setLoading] = useState(false);
-
-  // States preparados para modais
+  const [effect, setEffect] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const res = await api.get("/products");
+      const data = res.data;
+
+      setProducts(data.products);
+    };
+
+    fetchData();
+  }, [effect, products]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -107,21 +85,24 @@ export default function Products() {
 
     setLoading(true);
     try {
-      const res = await api.post("product");
+      const res = await api.put(`/product/${formData._id}`, payload);
       const data = res.data;
 
-      console.log(data);
+      setMessage({
+        status: "success",
+        message: data.message,
+      });
       navigate("/products");
     } catch (err) {
-      const msg =
-        err.response?.data?.message ||
-        "Erro ao editar produto.";
+      const msg = err.response?.data?.message || "Erro ao editar produto.";
       setMessage({
         status: "error",
         message: msg,
       });
     } finally {
       setLoading(false);
+      setEffect(true);
+      setShowEdit(false);
     }
   };
 
@@ -129,19 +110,6 @@ export default function Products() {
     showMessage(message.message, message.status);
     setMessage({ status: "", message: "" });
   }
-
-  useEffect(() => {
-    setProducts(mockProducts);
-  }, []);
-
-  const calculateDiscount = (price, discount) => {
-    if (!discount || discount <= 0) return null;
-
-    const finalPrice = price - (price * discount) / 100;
-    const saved = price - finalPrice;
-
-    return { finalPrice, saved };
-  };
 
   return (
     <Container>
@@ -151,40 +119,39 @@ export default function Products() {
       <Content>
         <ProductGrid>
           {products.map((product) => {
-            const discountData = calculateDiscount(
-              product.price,
-              product.discount
-            );
-
             return (
-              <ProductCard key={product.id} hasDiscount={!!product.discount}>
+              <ProductCard key={product._id} hasDiscount={!!product.discount}>
                 {product.discount > 0 && (
                   <div className="discount-badge">-{product.discount}%</div>
                 )}
 
-                <ProductImage src={product.image} alt={product.name} />
+                <ProductImage
+                  src={`${urlBase}/product/${product._id}/image`}
+                  alt={product.name}
+                />
 
                 <ProductInfo>
                   <ProductName>{product.name}</ProductName>
 
                   <ProductPrice>
-                    {discountData ? (
+                    {product.discount && product.salePrice ? (
                       <>
                         <span className="old-price">
-                          R$ {product.price.toFixed(2)}
+                          {formatMZN(product.price)}
                         </span>
 
                         <span className="final-price">
-                          R$ {discountData.finalPrice.toFixed(2)}
+                          {formatMZN(product.salePrice)}
                         </span>
 
                         <span className="saved">
-                          Economiza R$ {discountData.saved.toFixed(2)}
+                          Economiza{" "}
+                          {formatMZN(product.price - product.salePrice)}
                         </span>
                       </>
                     ) : (
                       <span className="final-price">
-                        R$ {product.price.toFixed(2)}
+                        {formatMZN(product.price)}
                       </span>
                     )}
                   </ProductPrice>
@@ -273,7 +240,7 @@ export default function Products() {
               </FormGroup>
 
               <FormGroup>
-                <Label>Preço (R$) *</Label>
+                <Label>Preço (MZn) *</Label>
                 <Input
                   type="number"
                   step="0.01"
@@ -360,7 +327,7 @@ export default function Products() {
                 className="primaryBtn"
                 onClick={handleSubmit}
                 icon={<FaCheckDouble className="icon" />}
-                text={loading ? "Enviando..." : "Cadastrar"}
+                text={loading ? "Antualizando..." : "Atualizar"}
               />
             </Form>
           </Modal>

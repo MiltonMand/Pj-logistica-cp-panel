@@ -57,7 +57,7 @@ const AddProduct = () => {
     if (!image) {
       setMessage({
         status: "error",
-        message: "Imagem do produto obrigatoria.",
+        message: "Imagem do produto e obrigatoria.",
       });
       return false;
     }
@@ -78,15 +78,19 @@ const AddProduct = () => {
 
     setLoading(true);
     try {
-      const res = await api.post("product");
+      const res = await api.post("/product", payload);
       const data = res.data;
 
       console.log(data);
+      setMessage({
+        status: "success",
+        message: data.message,
+      });
       navigate("/products");
     } catch (err) {
       const msg =
         err.response?.data?.message ||
-        "Erro ao criar conta. Verifique os dados e tente novamente.";
+        "Erro ao cadastrar produto. Verifique os dados e tente novamente.";
       setMessage({
         status: "error",
         message: msg,
@@ -127,12 +131,15 @@ const AddProduct = () => {
               value={formData.category}
               onChange={handleChange}
               required>
-              <option value="">Tipo de Negócio *</option>
-              <option value="supermarket">Comércio</option>
-              <option value="servicos">Serviços</option>
-              <option value="industria">Indústria</option>
-              <option value="agricultura">Agricultura</option>
-              <option value="outro">Outro</option>
+              <option value="">Categoria do Produto *</option>
+              <option value="electronics">Eletronicos</option>
+              <option value="fashion">Moda</option>
+              <option value="beauty">Beleza e Saude</option>
+              <option value="home">Case e Decoracao</option>
+              <option value="sports">Esporte e Lazer</option>
+              <option value="food">Alimentos e Bebidas</option>
+              <option value="kids">Infantil</option>
+              <option value="other">Outro</option>
             </Select>
           </FormGroup>
 

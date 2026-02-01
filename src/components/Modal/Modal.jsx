@@ -12,7 +12,7 @@ const ModalCard = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  z-index: 5000;
   transition: 0.3s esae;
 
   .close {

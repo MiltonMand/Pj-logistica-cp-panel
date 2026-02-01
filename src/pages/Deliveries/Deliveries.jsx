@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 import DeliveryCard from "../../components/DeliveryCard/DeliveryCard";
 import Button from "../../components/Button/Button";
+import api from "../../services/api";
+import showMessage from "../../utils/showMessage";
 
 import {
   Container,
@@ -13,66 +15,143 @@ import {
 
 import { FaSearch } from "react-icons/fa";
 
-const deliveries = [
+const deliveriesRes = [
   {
-    _id: "fyeapjapt",
-    status: "route",
-    getType: "delivery",
-    deliveryType: "district",
-    gain: 1240,
-    rate: 0,
-    subtotal: 1240,
-    code: "7S3A3",
-  },
-  {
-    _id: "fapgajapt",
-    status: "delivered",
-    getType: "collect",
-    deliveryType: "district",
-    gain: 330,
-    rate: 20,
-    subtotal: 350,
-    code: "9S3A3",
-  },
-  {
-    _id: "faptwjapt",
-    status: "canceled",
-    getType: "delivery",
-    deliveryType: "province",
-    gain: 12300,
-    rate: 0,
-    subtotal: 12300,
-    code: "0S3J3",
-  },
-  {
-    _id: "fapjayept",
+    _id: "oguf78ajapggag",
+    codes: {
+      collect: "50553",
+      receive: "50553",
+      delivery: "87634",
+      tracking: "50553",
+    },
+    products: [
+      {
+        productId: "put8anntat",
+        name: "arroz",
+        image: "../../assets/images/rice.jpg",
+        unitPrice: 240,
+        quantity: 2,
+        total: 480,
+      },
+      {
+        productId: "put8anntat",
+        name: "arroz",
+        image: "../../assets/images/rice.jpg",
+        unitPrice: 240,
+        quantity: 2,
+        total: 480,
+      },
+    ],
+    delivery: {
+      type: "district",
+      receivingMethod: "drop_of",
+      estimatedTime: "2 dias",
+      baseFee: 150,
+    },
+    financials: {
+      company: {
+        rate: 0,
+        gain: 750,
+      },
+      buyer: {
+        subtotal: 200,
+      },
+    },
     status: "pending",
-    getType: "delivery",
-    deliveryType: "district",
-    gain: 120,
-    rate: 0,
-    subtotal: 120,
-    code: "2S3A8",
+  },
+  {
+    _id: "oguapgjapggag",
+    codes: {
+      collect: "50553",
+      receive: "50553",
+      delivery: "50553",
+      tracking: "50553",
+    },
+    products: [
+      {
+        productId: "put8anntat",
+        name: "arroz",
+        image: "../../assets/images/rice.jpg",
+        unitPrice: 240,
+        quantity: 2,
+        total: 480,
+      },
+    ],
+    delivery: {
+      type: "district",
+      receivingMethod: "drop_of",
+      estimatedTime: "2 dias",
+      baseFee: 150,
+    },
+    financials: {
+      company: {
+        rate: 0,
+        gain: 750,
+      },
+      buyer: {
+        subtotal: 200,
+      },
+    },
+    status: "collect",
   },
 ];
 
 export default function Deliveries() {
-  const [data, setData] = useState([]);
+  const [deliveries, setDeliveries] = useState([]);
+  const [deliveryCode, setDeliveryCode] = useState();
+  const [message, setMessage] = useState({ status: "", message: "" });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setData(
-      deliveries.map((i) => ({
-        id: i._id,
-        status: i.status,
-        getType: i.getType,
-        deliveryType: i.deliveryType,
-        gain: i.gain,
-        rate: i.rate,
-        subtotal: i.subtotal,
-        code: i.code,
-      }))
-    );
+    const fetchData = async () => {
+      const res = await api.get("/deliveries");
+      const data = res.data;
+
+      const latestDeliveries = data.deliveries.slice(0, 3);
+      setDeliveries(deliveriesRes);
+    };
+    fetchData();
   }, []);
+
+  const handleSearch = async () => {
+    setLoading(true);
+    try {
+      if (!deliveryCode)
+        return setMessage({
+          status: "error",
+          message: "Coloque o codigo da entrega",
+        });
+
+      if (deliveryCode.length < 5)
+        return setMessage({
+          status: "error",
+          message: "Codigo incopleto",
+        });
+
+      const res = await api.get(`/delivery-code/${deliveryCode}`);
+      const data = res.data;
+      setDeliveries([data.delivery]);
+
+      setMessage({
+        status: "success",
+        message: data.message,
+      });
+    } catch (err) {
+      console.log(err);
+      const msg = err.response?.data?.message || "Erro ao procurar entrega";
+      setMessage({
+        status: "error",
+        message: msg,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (message.message) {
+    showMessage(message.message, message.status);
+    setMessage({ status: "", message: "" });
+  }
 
   return (
     <Container>
@@ -81,17 +160,24 @@ export default function Deliveries() {
 
       <Content>
         <ButtondCard>
-          <Input placeholder="Codigo" />
+          <Input
+            type="text"
+            placeholder="Codigo da Entrega"
+            value={deliveryCode}
+            onChange={(e) => setDeliveryCode(e.target.value)}
+            required
+          />
           <Button
+            disabled={loading}
             className="primaryBtn"
-            onClick={() => alert("search")}
+            onClick={handleSearch}
             icon={<FaSearch className="icon" />}
             text="Pesquisar"
           />
         </ButtondCard>
         <Cards>
-          {data.map((item) => (
-            <DeliveryCard key={item.id} data={item} />
+          {deliveries.map((item) => (
+            <DeliveryCard key={item._id} delivery={item} />
           ))}
         </Cards>
       </Content>

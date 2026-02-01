@@ -66,15 +66,10 @@ const Signin = () => {
       }
 
       if (!data.company.isEmailVerified) {
-        setMessage({
-          status: "error",
-          message: "Email nao verificado",
-        });
-         navigate("/verify", { state: { email: data.company.email } });
+        navigate("/verify", { state: { email: data.company.email } });
         return;
       }
 
-  
       if (!data.company.isApproved) {
         setMessage({
           status: "error",
@@ -87,7 +82,6 @@ const Signin = () => {
         status: "success",
         message: data.message,
       });
-      localStorage.setItem("user", JSON.stringify(res.data.company));
       navigate("/");
     } catch (err) {
       console.log(err);

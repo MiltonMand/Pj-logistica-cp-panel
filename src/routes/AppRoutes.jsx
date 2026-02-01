@@ -8,6 +8,7 @@ import PrivateRoute from "./PrivateRoute";
 import Signin from "../pages/Auth/SignIn/Signin";
 import Signup from "../pages/Auth/SignUp/Signup";
 import Verify from "../pages/Auth/Verify/Verify";
+import Recover from "../pages/Auth/Recover/Recover";
 
 import Dashboard from "../pages/Dashboard/Dashboard";
 import Deliveries from "../pages/Deliveries/Deliveries";
@@ -24,6 +25,7 @@ export default function AppRoutes() {
         <Route path="/signin" element={<Signin />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/verify" element={<Verify />} />
+        <Route path="/recover-password" element={<Recover />} />
       </Route>
 
       <Route element={<PrivateRoute />}>

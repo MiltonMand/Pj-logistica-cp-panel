@@ -1,7 +1,8 @@
 import axios from "axios";
+import { urlBase } from "./url.js";
 
 const api = axios.create({
-  baseURL: "http://localhost:9000/api/company",
+  baseURL: urlBase,
   withCredentials: true,
 });
 

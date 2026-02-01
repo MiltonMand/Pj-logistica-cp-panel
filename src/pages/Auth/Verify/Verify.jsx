@@ -21,12 +21,9 @@ const Verify = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // Pega o e-mail passado via estado da rota (do signup)
-    if (location.state?.email) {
-      setEmail(location.state.email);
-    }
+    if (!location.state?.email) return navigate("/signin");
 
-    navigate("/signin");
+    setEmail(location.state.email);
   }, [location.state, navigate]);
 
   const handleSubmit = async (e) => {
@@ -55,7 +52,7 @@ const Verify = () => {
 
       if (!data.company.isApproved) {
         setMessage({
-          status: "success",
+          status: "alert",
           message: "Conta verificada com sucesso! Mas ainda nao aprovada.",
         });
         navigate("/signin");
@@ -66,7 +63,7 @@ const Verify = () => {
         status: "success",
         message: data.message,
       });
-      navigate("/dashboard");
+      navigate("/");
     } catch (err) {
       const msg = err.response?.data?.message || "Código inválido ou expirado.";
       setMessage({

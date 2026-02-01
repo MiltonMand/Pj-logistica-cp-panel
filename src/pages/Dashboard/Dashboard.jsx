@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
+import api from "../../services/api";
 import DeliveryCard from "../../components/DeliveryCard/DeliveryCard";
 import FinancialCard from "../../components/FinancialCard/FinancialCard";
+import formatMZN from "../../utils/formatMZN";
 
 import {
   Container,
@@ -14,73 +16,117 @@ import {
 import { FaMoneyBill, FaWallet } from "react-icons/fa";
 import { FaCartShopping, FaTruckFast } from "react-icons/fa6";
 
-const deliveries = [
+const deliveriesRes = [
   {
-    _id: "fyeapjapt",
-    status: "route",
-    getType: "delivery",
-    deliveryType: "district",
-    gain: 1240,
-    rate: 0,
-    subtotal: 1240,
-    code: "7S3A3",
+    _id: "oguf78ajapggag",
+    codes: {
+      collect: "50553",
+      receive: "50553",
+      delivery: "50553",
+      tracking: "50553",
+    },
+    products: [
+      {
+        productId: "put8anntat",
+        name: "arroz",
+        image: "../../assets/images/rice.jpg",
+        unitPrice: 240,
+        quantity: 2,
+        total: 480,
+      },
+      {
+        productId: "put8anntat",
+        name: "arroz",
+        image: "../../assets/images/rice.jpg",
+        unitPrice: 240,
+        quantity: 2,
+        total: 480,
+      },
+    ],
+    delivery: {
+      type: "district",
+      receivingMethod: "drop_of",
+      estimatedTime: "2 dias",
+      baseFee: 150,
+    },
+    financials: {
+      company: {
+        rate: 0,
+        gain: 750,
+      },
+      buyer: {
+        subtotal: 200,
+      },
+    },
+    status: "collect",
   },
   {
-    _id: "fapgajapt",
-    status: "delivered",
-    getType: "collect",
-    deliveryType: "district",
-    gain: 330,
-    rate: 20,
-    subtotal: 350,
-    code: "9S3A3",
-  },
-  {
-    _id: "faptwjapt",
-    status: "canceled",
-    getType: "delivery",
-    deliveryType: "province",
-    gain: 12300,
-    rate: 0,
-    subtotal: 12300,
-    code: "0S3J3",
-  },
-  {
-    _id: "fapjayept",
-    status: "pending",
-    getType: "delivery",
-    deliveryType: "district",
-    gain: 120,
-    rate: 0,
-    subtotal: 120,
-    code: "2S3A8",
+    _id: "oguapgjapggag",
+    codes: {
+      collect: "50553",
+      receive: "50553",
+      delivery: "50553",
+      tracking: "50553",
+    },
+    products: [
+      {
+        productId: "put8anntat",
+        name: "arroz",
+        image: "../../assets/images/rice.jpg",
+        unitPrice: 240,
+        quantity: 2,
+        total: 480,
+      },
+    ],
+    delivery: {
+      type: "district",
+      receivingMethod: "drop_of",
+      estimatedTime: "2 dias",
+      baseFee: 150,
+    },
+    financials: {
+      company: {
+        rate: 0,
+        gain: 750,
+      },
+      buyer: {
+        subtotal: 200,
+      },
+    },
+    status: "collect",
   },
 ];
 
-export default function () {
-  const [data, setData] = useState([]);
+const financialDataRes = {
+  balance: 1797570,
+  pendingBalance: 3408,
+  totalDeliveries: 20,
+  totalProducts: 23,
+};
 
-  const [pendingBalance, setPendingBalance] = useState();
-  const [balance, setBalance] = useState();
-  const [totalDeliveries, setTotalDeliveries] = useState();
+export default function () {
+  const [deliveries, setDeliveries] = useState([]);
+  const [financial, setFinancial] = useState({});
 
   useEffect(() => {
-    setData(
-      deliveries.slice(0, 3).map((i) => ({
-        id: i._id,
-        status: i.status,
-        getType: i.getType,
-        deliveryType: i.deliveryType,
-        gain: i.gain,
-        rate: i.rate,
-        subtotal: i.subtotal,
-        code: i.code,
-      }))
-    );
+    const fetchData = async () => {
+      const [res1, res2] = await Promise.all([
+        api.get("/deliveries"),
+        api.get("/financial"),
+      ]);
 
-    setPendingBalance("550 MZN");
-    setBalance("12,300 MZN");
-    setTotalDeliveries(18);
+      const latestDeliveries = res1.data.deliveries.slice(0, 3);
+      setDeliveries(deliveriesRes);
+
+      const financialData = financialDataRes;
+      setFinancial({
+        balance: financialData.balance,
+        pendingBalance: financialData.pendingBalance,
+        totalDeliveries: financialData.totalDeliveries,
+        totalProducts: financialData.totalProducts,
+      });
+    };
+    fetchData();
   }, []);
 
   return (
@@ -91,22 +137,22 @@ export default function () {
       <Content>
         <Cards>
           <FinancialCard
-            value={totalDeliveries}
-            desc="Total de Entregas"
+            value={financial.totalDeliveries}
+            desc="Total Entregas"
             icon={<FaTruckFast className="icon" />}
           />
           <FinancialCard
-            value={10}
+            value={financial.totalProducts}
             desc="Total Produtos"
             icon={<FaCartShopping className="icon" />}
           />
           <FinancialCard
-            value={pendingBalance}
+            value={formatMZN(financial.pendingBalance)}
             desc="Saldo Pendente"
             icon={<FaMoneyBill className="icon" />}
           />
           <FinancialCard
-            value={balance}
+            value={formatMZN(financial.balance)}
             desc="Saldo Total"
             icon={<FaWallet className="icon" />}
           />
@@ -114,9 +160,10 @@ export default function () {
 
         <Deliveries>
           <Title>Ultimas Entregas</Title>
-          {data.map((item) => (
-            <DeliveryCard key={item.id} data={item} />
-          ))}
+          {deliveries &&
+            deliveries.map((delivery) => (
+              <DeliveryCard key={delivery._id} delivery={delivery} />
+            ))}
         </Deliveries>
       </Content>
     </Container>

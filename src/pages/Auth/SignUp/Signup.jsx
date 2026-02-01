@@ -16,7 +16,7 @@ import {
   AccountTag,
 } from "./Signup.styles";
 
-const SignupPage = () => {
+const Signup = () => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -31,7 +31,7 @@ const SignupPage = () => {
   });
 
   const [ownerFiles, setOwnerFiles] = useState(null); // FileList
-  const [licenseFile, setLicenseFile] = useState(null); // File
+  const [businessFile, setLicenseFile] = useState(null); // File
   const [message, setMessage] = useState({ status: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [listDistricts, setListDistricts] = useState([]);
@@ -121,19 +121,19 @@ const SignupPage = () => {
     }
 
     // Validação de arquivos
-    if (!ownerFiles || ownerFiles.length < 2) {
+    if (!ownerFiles || ownerFiles.length < 3) {
       setMessage({
         status: "error",
         message:
-          "Envie pelo menos 2 imagens do documento do proprietário (frente e verso).",
+          "Envie pelo menos 2 imagens do documento do proprietário (frente e verso) e uma selfe.",
       });
       return false;
     }
 
-    if (!licenseFile) {
+    if (!businessFile) {
       setMessage({
         status: "error",
-        message: "Alvará ou licença da empresa é obrigatório.",
+        message: "A imagem da empresa ou dos produtos e obrigatoria.",
       });
       return false;
     }
@@ -159,7 +159,7 @@ const SignupPage = () => {
     }
 
     // Adicionar alvará/licença da empresa
-    payload.append("BUSINESS_ID", licenseFile);
+    payload.append("BUSINESS_ID", businessFile);
 
     setLoading(true);
     try {
@@ -338,4 +338,4 @@ const SignupPage = () => {
   );
 };
 
-export default SignupPage;
+export default Signup;

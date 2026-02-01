@@ -7,10 +7,7 @@ function AuthProvider({ children }) {
   const [authenticated, setAuthenticated] = useState(true);
 
   useEffect(() => {
-    api
-      .get("/profile")
-      .then(() => setAuthenticated(true))
-      .catch(() => setAuthenticated(true));
+   setAuthenticated(true)
   }, []);
 
   return (

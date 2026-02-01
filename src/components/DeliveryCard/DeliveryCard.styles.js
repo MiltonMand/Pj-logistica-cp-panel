@@ -122,3 +122,60 @@ export const Input = styled.input`
     outline-color: ${({ theme }) => theme.colors.primary};
   }
 `;
+
+export const ProductsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.md};
+`;
+
+export const ProductCard = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-shadow: ${({ theme }) => theme.shadow.md};
+  border-radius: ${({ theme }) => theme.radius.md};
+  padding: ${({ theme }) => theme.spacing.md};
+`;
+
+export const Image = styled.img`
+  border-radius: 3px;
+  width: 25%;
+`;
+
+export const Content = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-grow: 1;
+  padding-left: ${({ theme }) => theme.spacing.md};
+`;
+
+export const ProductTitle = styled.h3`
+  display: flex;
+  flex-direction: column;
+`;
+
+export const Quantity = styled.p`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15%;
+
+  p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: ${({ theme }) => theme.colors.primary};
+    color: #ffffff;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    padding: 7px;
+    font-weight: bold;
+  }
+`;
+export const P = styled.p`
+  color: ${({ theme }) => theme.colors.text};
+`;
